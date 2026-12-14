@@ -11,10 +11,10 @@ Use a local AI agent to choose what belongs in a Mac backup, review the plan, ru
 Run this in Terminal on the Mac with Smart Backup installed.
 
 ```sh
-npx --yes github:gambadio/SmartBackup-MCP#v1.0.0
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0
 ```
 
-You need a current Node.js LTS with npm (Node 22.12 or newer) and Git. This [npm command](https://docs.npmjs.com/cli/v11/commands/npx/) runs the tagged GitHub package. The macOS app supplies the server executable. This repository contains the installer, plugin, skills and guides. It does not distribute the app or require a separate server account.
+You need a current Node.js LTS with npm (Node 22.12 or newer) and Git. The [Git permission](https://docs.npmjs.com/cli/v12/using-npm/config/#allow-git) applies to this command only. It allows the requested GitHub package without changing your global npm settings. If your organization restricts Git packages, use a reviewed checkout and follow its policies. This [npm command](https://docs.npmjs.com/cli/v11/commands/npx/) runs the tagged GitHub package. The macOS app supplies the server executable. This repository contains the installer, plugin, skills and guides. It does not distribute the app or require a separate server account.
 
 1. Quit the clients you want to configure. Read the [installer source](bin/cli.js) before running it. The npm `--yes` flag allows fetching the package. The installer still prompts before it writes settings.
 2. Pick individual names or numbers, for example `codex,hermes,cursor`. A star indicates an existing settings file. A plus indicates skill installation is available. You can decline the skills.
@@ -38,11 +38,11 @@ Use `copilot` for the native shared Copilot setup and `vscode` for the older edi
 ### Preview, install or remove
 
 ```sh
-npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --list
-npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --clients codex,cursor --dry-run
-npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --clients codex,cursor --apply
-npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --doctor
-npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --clients cursor --remove --apply
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --list
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --clients codex,cursor --dry-run
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --clients codex,cursor --apply
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --doctor
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --clients cursor --remove --apply
 ```
 
 - Providing `--clients` defaults to preview. Use `--mcp-only` to leave skills alone. Use `--app "/absolute/path/Smart Backup.app"` for a trusted nonstandard bundle, including on removal. Keep the bundle in place.

@@ -1,6 +1,6 @@
 # Smart Backup MCP tools
 
-The app on your Mac supplies the tools. Run `npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --doctor` to check that build. The client’s live MCP `tools/list` response is authoritative for parameter schemas. Clients may prefix or namespace names.
+The app on your Mac supplies the tools. Run `npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --doctor` to check that build. The client’s live MCP `tools/list` response is authoritative for parameter schemas. Clients may prefix or namespace names.
 
 ## Expanded workflows
 
