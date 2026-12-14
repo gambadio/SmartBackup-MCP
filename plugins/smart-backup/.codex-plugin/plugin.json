@@ -1,0 +1,21 @@
+{
+  "name": "smart-backup",
+  "version": "1.0.0",
+  "description": "Plan, run, verify, update and search a Mac backup using the local Smart Backup app.",
+  "skills": "./skills/",
+  "mcpServers": "./mcp_config.json",
+  "interface": {
+    "displayName": "Smart Backup",
+    "shortDescription": "Manage local backups with reviewed plans and updates.",
+    "developerName": "gambadio",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Review my backup coverage without making changes.",
+      "Check the latest backup and report unverified files."
+    ],
+    "logo": "./assets/icon.png"
+  },
+  "author": {
+    "name": "gambadio"
+  }
+}

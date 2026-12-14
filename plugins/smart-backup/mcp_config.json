@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "smart-backup": {
+      "command": "/Applications/Smart Backup.app/Contents/Resources/bin/ragfiles",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "smart-backup-mcp-setup",
+  "version": "1.0.0",
+  "description": "Choose which local agents can use Smart Backup on macOS",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "smart-backup-mcp": "bin/cli.js"
+  },
+  "scripts": {
+    "start": "node bin/cli.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gambadio/SmartBackup-MCP.git"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "plugins",
+    "docs",
+    "INSTALL_PROMPT.md",
+    ".agents",
+    ".claude-plugin"
+  ],
+  "dependencies": {
+    "jsonc-parser": "3.3.1",
+    "smol-toml": "1.9.1",
+    "yaml": "2.9.1"
+  }
+}

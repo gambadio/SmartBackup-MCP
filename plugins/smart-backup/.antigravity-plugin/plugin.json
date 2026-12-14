@@ -1,0 +1,6 @@
+{
+  "name": "smart-backup",
+  "version": "1.0.0",
+  "description": "Plan, run, verify, update and search a Mac backup using the local Smart Backup app.",
+  "logo": "assets/icon.png"
+}

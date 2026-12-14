@@ -1,0 +1,92 @@
+<img src="plugins/smart-backup/assets/icon.png" alt="Smart Backup" width="84" />
+
+# Smart Backup MCP
+
+Use a local AI agent to choose what belongs in a Mac backup, review the plan, run checks, copy files, capture app settings and AI data, and rescan for changes.
+
+**Start here** · [Copy an installation prompt](INSTALL_PROMPT.md) · [Find your client](docs/clients.md) · [Explore the 50 tools](docs/tools.md) · [Install as a native plugin](#native-plugins)
+
+## Choose which agents get access
+
+Run this in Terminal on the Mac with Smart Backup installed.
+
+```sh
+npx --yes github:gambadio/SmartBackup-MCP#v1.0.0
+```
+
+You need a current Node.js LTS with npm (Node 22.12 or newer) and Git. This [npm command](https://docs.npmjs.com/cli/v11/commands/npx/) runs the tagged GitHub package. The macOS app supplies the server executable. This repository contains the installer, plugin, skills and guides. It does not distribute the app or require a separate server account.
+
+1. Quit the clients you want to configure. Read the [installer source](bin/cli.js) before running it. The npm `--yes` flag allows fetching the package. The installer still prompts before it writes settings.
+2. Pick individual names or numbers, for example `codex,hermes,cursor`. A star indicates an existing settings file. A plus indicates skill installation is available. You can decline the skills.
+3. Check the exact paths and any shared profiles. Type **yes** to apply or press Return to cancel. The installer checks the local server identity and lists its tools before writing. It never starts a backup.
+4. Restart those clients and inspect their MCP lists. Try **“List the Smart Backup tools without calling them.”** For a real review, open the intended project and ask **“Check what my plan misses. Make no changes.”**
+
+**Each selected profile receives the full server.** A client can read private paths, return search results to a model, change rules, approve a copy and launch jobs. Keep tool approvals on. Confirmation parameters record what the agent asserts. They cannot prove that a person authorized the action. Consider who can message Hermes or OpenClaw and which clients share a profile. A cloud model may receive tool results even though the server runs locally. Never put passwords or API keys in chat.
+
+### Supported setup profiles
+
+| Choose by ID | What the installer configures |
+| --- | --- |
+| `codex`, `claude-code`, `antigravity`, `cursor`, `hermes` | Local MCP and optional workflow skills |
+| `gemini`, `copilot`, `kiro`, `cline`, `qwen`, `pi`, `devin`, `openclaw`, `opencode`, `augment`, `crush` | Same, for the supported profiles described in the [client guide](docs/clients.md) |
+| `claude-desktop`, `vscode`, `zed`, `goose`, `lmstudio`, `amp`, `air`, `windsurf` | Local MCP only. Add skills manually where supported. |
+
+Use `copilot` for the native shared Copilot setup and `vscode` for the older editor-managed profile. Pick one for each environment. `cline` targets Cline CLI, `opencode` targets V2 and `windsurf` targets the legacy layout. Only choose clients you use. Some clients also discover other tools’ skill directories. The installer avoids writing to the shared `~/.agents/skills` directory.
+
+[Manual instructions](docs/clients.md) cover other clients, including Jan, Chatbox, Cherry Studio, Continue, Xcode, JetBrains AI Assistant, Amazon Q and TRAE. The guide includes approaches for [OpenAI Agents SDK, LangGraph, Google ADK and Pydantic AI](docs/clients.md#building-your-own-local-agent). For any other **local stdio** client, use `--print`. Remote-only connectors cannot launch the Mac executable.
+
+### Preview, install or remove
+
+```sh
+npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --list
+npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --clients codex,cursor --dry-run
+npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --clients codex,cursor --apply
+npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --doctor
+npx --yes github:gambadio/SmartBackup-MCP#v1.0.0 --clients cursor --remove --apply
+```
+
+- Providing `--clients` defaults to preview. Use `--mcp-only` to leave skills alone. Use `--app "/absolute/path/Smart Backup.app"` for a trusted nonstandard bundle, including on removal. Keep the bundle in place.
+- `--doctor` runs just the MCP handshake and tool discovery in a temporary state directory. Check your client separately to see which tools it enabled. Managed client policies and tool limits still apply.
+- Existing settings are merged. Matching entries are left alone. Different entries, edited skills, links, ambiguous settings and unsupported formats stop the plan. Review conflicts manually. On removal the installer deletes matching entries and unchanged skill files, including identical manually installed copies. Empty configuration files or sections may remain.
+- The installer stores private originals and a file map under `~/.local/state/smart-backup-mcp/before-*`. They may contain unrelated client credentials. Keep them private. For recovery quit the client, compare its current file with the numbered copy listed in `files.json`, and restore only the intended changes. A null copy marks a newly created file. Delete backups securely when no longer needed.
+- To run a reviewed checkout, use `npm ci --ignore-scripts`, then `npm start`. Run fixture tests with `npm test`.
+
+## Native plugins
+
+As an alternative to the guided installer, install the bundled MCP registration and all five skills using a client’s plugin system. Choose one registration method per client. These manifests use the standard Applications path.
+
+**Codex** supports a [Git marketplace](https://developers.openai.com/plugins/build/plugins). Install only the named plugin.
+
+```sh
+codex plugin marketplace add gambadio/SmartBackup-MCP@v1.0.0
+codex plugin add smart-backup@smart-backup-tools
+codex plugin list --marketplace smart-backup-tools
+```
+
+**Claude Code** supports [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces) and [bundled MCP servers](https://code.claude.com/docs/en/plugins-reference).
+
+```sh
+claude plugin marketplace add gambadio/SmartBackup-MCP
+claude plugin install smart-backup@smart-backup-tools
+claude plugin list
+```
+
+**Antigravity** supports [local plugin installation](https://antigravity.google/docs/plugins/). From a checkout of this repository run `agy plugin install ./plugins/smart-backup`. See [the full instructions](docs/clients.md#google-antigravity).
+
+To disconnect a plugin, use `codex plugin remove smart-backup@smart-backup-tools`, `claude plugin uninstall smart-backup@smart-backup-tools` or `agy plugin uninstall smart-backup`, then restart the client. Avoid leaving a second manual entry active.
+
+## What to ask
+
+| [Skill](plugins/smart-backup/skills/) | Example prompt |
+| --- | --- |
+| Plan | “Use Smart Selection to propose a backup. Show large items and cloud-only files. Wait before saving.” |
+| Capture | “Review my app settings, Homebrew packages and AI tools. Leave chat history out and flag anything sensitive.” |
+| Run | “Check the destination and show me the file plan. Wait for my approval before copying. Leave indexing off.” |
+| Update | “Rescan the current backup and summarize changed files and download sizes. Stop before updating.” |
+| Search | “Find receipts by filename in the existing local index. Don’t open them or use a cloud model.” |
+
+Older builds expose 35 tools. The expanded build exposes 50. Updating the installer alone cannot add server capabilities. The [tool guide](docs/tools.md) explains what is available, how approvals work, and which operations still need the app.
+
+## Verification scope
+
+The installer has automated macOS fixture coverage across all 24 profiles, including repeated installs, removal, conflicts and rollback. Native plugin installations were checked in temporary Codex, Claude Code and Antigravity profiles. Other profiles were checked against documented configurations and fixtures. Individual client versions, login policies and permission prompts vary. The expanded server was tested on a disposable disk image with synthetic files, a reviewed single-file update and hash verification.

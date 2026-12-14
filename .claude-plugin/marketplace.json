@@ -1,0 +1,17 @@
+{
+  "name": "smart-backup-tools",
+  "owner": {
+    "name": "gambadio"
+  },
+  "plugins": [
+    {
+      "name": "smart-backup",
+      "version": "1.0.0",
+      "description": "Plan, run, verify, update and search a Mac backup using the local Smart Backup app.",
+      "source": "./plugins/smart-backup"
+    }
+  ],
+  "metadata": {
+    "description": "Local Smart Backup integration and workflow skills for macOS."
+  }
+}
