@@ -18,7 +18,7 @@ Run without arguments in Terminal for a guided installation.
   --remove                    Remove matching entries and unchanged skills
   --mcp-only                  Leave skill files alone
   --app "/path/Backup.app"    Choose a trusted local Smart Backup bundle
-  --doctor                    Check MCP identity and tool discovery only
+  --doctor                    Check the bundled MCP server and advertised tools
   --print                     Print JSON for other local stdio clients
   --help                      Show this guide
 https://github.com/gambadio/SmartBackup-MCP`
@@ -37,7 +37,7 @@ const all = clients(home, process.env)
 
 async function check() {
   const tools = await discover(app)
-  const available = tools.map((t) => t.name)
+  const available = new Set(tools.map((t) => t.name))
   const missing = [
     'list_backups',
     'smart_plan_scan',
@@ -46,10 +46,16 @@ async function check() {
     'verify_backup',
     'rescan_changes',
     'update_backup',
-  ].filter((n) => !available.includes(n))
-  console.log('Smart Backup responded with ' + tools.length + ' tools. No backup tools were called.')
-  if (missing.length)
-    console.log('This app lacks ' + missing.join(', ') + '. Upgrade the app for these workflows.')
+  ].filter((n) => !available.has(n))
+  console.log('Bundled Smart Backup server advertised ' + available.size + ' tools. No tools were called.')
+  if (missing.length) console.log('Unavailable on this build — ' + missing.join(', ') + '.')
+  if (available.has('show_draft') && available.has('adjust_draft')) {
+    console.log('Draft tools are available. Open the wizard and check status in your client before editing.')
+  } else {
+    console.log('Live draft review and editing require both show_draft and adjust_draft.')
+    console.log('For saved plans, verify the selected backup after switching projects in the app.')
+  }
+  console.log('Discovery does not test the connection to an open window or client permissions.')
 }
 
 function list() {
@@ -115,7 +121,7 @@ async function setup() {
           )
         ).trim(),
       )
-    console.log('\nServer   ' + engine(app) + '  mcp')
+    console.log('\nUse the server inside Smart Backup   ' + engine(app) + '  mcp')
     for (const s of selected) {
       console.log('\n' + s.title + '  ·  ' + s.file)
       if (s.note) console.log('  ' + s.note)

@@ -1,6 +1,6 @@
 {
   "name": "smart-backup-mcp-setup",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Choose which local agents can use Smart Backup on macOS",
   "private": true,
   "type": "module",

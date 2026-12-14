@@ -2,7 +2,7 @@
 
 Use the [guided setup](../README.md) for clients offered by the installer. This guide also covers manual configuration and Python integrations. The examples assume Smart Backup is installed in Applications on the **same Mac that runs the agent**.
 
-- **MCP** gives an agent access to tools. With local standard input/output (stdio), the client launches the app's bundled executable and manages its lifetime.
+- **MCP** gives an agent access to tools. With local standard input/output (stdio), the client launches the app’s bundled executable. Keep Smart Backup open to let the agent review the wizard. The [interaction guide](tools.md#follow-the-app-window) explains saved, live and pinned sessions.
 - **Skills** give an agent instructions for using those tools. Copy each desired folder from [the skill collection](../plugins/smart-backup/skills/) directly into the client's skills directory. Preserve the folder name, `SKILL.md` and any supporting files. Review the contents first. Shared directories such as `~/.agents/skills/` can affect several clients.
 - **Plugins** can bundle both parts. If you install a plugin that registers the server, skip the manual registration in that client.
 
@@ -361,6 +361,6 @@ toolset = MCPToolset(StdioTransport(**launch))
 ## Verify, update or remove
 
 1. Reload the client and open its MCP panel in a local session. Check that there is a single connected Smart Backup server. If the entry is missing, check the active profile, configuration format, workspace overrides and trust settings.
-2. Ask the client to **list the tools exposed by Smart Backup without calling them**. Inspect the tool list in the client. A saved entry alone does not establish a working connection. For an end-to-end check, review and authorize one read-only `status` call. Avoid starting a backup, restoring data or changing settings just to test the connection.
-3. To update the executable, update the Smart Backup app and restart the MCP client. If the path changed, edit the existing command. Update plugins through their manager or replace only the installed plugin folder from a reviewed release. Refresh manually copied skills separately and preserve any personal edits.
+2. Ask the client to **list the tools exposed by Smart Backup without calling them**. Inspect the tool list in the client. A saved entry alone does not establish a working connection. For an end-to-end check, review and authorize one read-only `status` call. Confirm the target matches Smart Backup. On modern builds check `interaction.window_connected` and `interaction.wizard_active`. Older builds may retain a previous saved project. Avoid starting a backup, restoring data or changing settings just to test the connection.
+3. To update the executable, update the Smart Backup app and restart the MCP client. If the path changed, edit the existing command. Update plugins through their manager or replace only the installed plugin folder from a reviewed release. For a guided installation run the updated installer again with the same clients and skills selected. It recognizes unmodified v1.0.0 skills. Refresh manually copied skills separately and preserve any personal edits.
 4. To remove access, disable the server, uninstall its plugin or delete only its configuration entry from the original scope. Remove separately installed skill folders if desired. Check other clients before removing shared skills. Restart the client and confirm the server is gone. Leave the app, backup data and unrelated server entries in place.

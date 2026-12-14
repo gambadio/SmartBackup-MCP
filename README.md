@@ -2,26 +2,40 @@
 
 # Smart Backup MCP
 
-Use a local AI agent to choose what belongs in a Mac backup, review the plan, run checks, copy files, capture app settings and AI data, and rescan for changes.
+Ask your AI agent to review the selections you see in Smart Backup, suggest what you might be missing and adjust the choices you approve. You can also work with saved plans, run checks, copy files, capture app settings and AI data, and rescan for changes.
 
-**Start here** · [Copy an installation prompt](INSTALL_PROMPT.md) · [Find your client](docs/clients.md) · [Explore the 50 tools](docs/tools.md) · [Install as a native plugin](#native-plugins)
+Smart Backup already contains the MCP server. This installer connects selected clients to that server and optionally adds workflow skills. The app owns your backup data, rules, previews and jobs. The installer never downloads Smart Backup or sets up a second backup engine.
+
+**Start here** · [Copy an installation prompt](INSTALL_PROMPT.md) · [Find your client](docs/clients.md) · [Explore the 52 tools](docs/tools.md) · [Install as a native plugin](#native-plugins)
+
+## Work with the open app
+
+After [setup](#choose-which-agents-get-access), open the Smart Backup wizard and try these two requests in sequence.
+
+> Review my current selections. Flag gaps in my files, app settings and AI data. Explain the trade-offs and make no changes.
+
+> If Documents is available, add it to the draft. Preserve my other selections. Check the result and stop before copying.
+
+On a compatible build the agent reads the live draft, including pending editor choices. The app checks each edit against the version you reviewed. You can still use Done or Cancel inside an editor. Changing a draft leaves the saved project untouched. Protection, destination and Start Backup stay in the wizard.
+
+For a saved backup, ask the agent to identify the active project first. After a project switch the agent must check again and renew any review before making changes. See [how project and draft selection works](docs/tools.md#follow-the-app-window).
 
 ## Choose which agents get access
 
 Run this in Terminal on the Mac with Smart Backup installed.
 
 ```sh
-npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.1.0
 ```
 
-You need a current Node.js LTS with npm (Node 22.12 or newer) and Git. The [Git permission](https://docs.npmjs.com/cli/v12/using-npm/config/#allow-git) applies to this command only. It allows the requested GitHub package without changing your global npm settings. If your organization restricts Git packages, use a reviewed checkout and follow its policies. This [npm command](https://docs.npmjs.com/cli/v11/commands/npx/) runs the tagged GitHub package. The macOS app supplies the server executable. This repository contains the installer, plugin, skills and guides. It does not distribute the app or require a separate server account.
+You need a current Node.js LTS with npm (Node 22.12 or newer) and Git. The [Git permission](https://docs.npmjs.com/cli/v12/using-npm/config/#allow-git) applies to this command only. It allows the requested GitHub package without changing your global npm settings. If your organization restricts Git packages, use a reviewed checkout and follow its policies. This [npm command](https://docs.npmjs.com/cli/v11/commands/npx/) runs the tagged GitHub package. You can also use the [native plugin](#native-plugins) in a supported client.
 
 1. Quit the clients you want to configure. Read the [installer source](bin/cli.js) before running it. The npm `--yes` flag allows fetching the package. The installer still prompts before it writes settings.
 2. Pick individual names or numbers, for example `codex,hermes,cursor`. A star indicates an existing settings file. A plus indicates skill installation is available. You can decline the skills.
 3. Check the exact paths and any shared profiles. Type **yes** to apply or press Return to cancel. The installer checks the local server identity and lists its tools before writing. It never starts a backup.
 4. Restart those clients and inspect their MCP lists. Try **“List the Smart Backup tools without calling them.”** For a real review, open the intended project and ask **“Check what my plan misses. Make no changes.”**
 
-**Each selected profile receives the full server.** A client can read private paths, return search results to a model, change rules, approve a copy and launch jobs. Keep tool approvals on. Confirmation parameters record what the agent asserts. They cannot prove that a person authorized the action. Consider who can message Hermes or OpenClaw and which clients share a profile. A cloud model may receive tool results even though the server runs locally. Never put passwords or API keys in chat.
+**Each selected profile receives the full server.** A client can read private paths and unsaved selections, return results to a model, change rules, approve a copy and launch jobs. Keep tool approvals on. Confirmation parameters record what the agent asserts. They cannot prove that a person authorized the action. Consider who can message Hermes or OpenClaw and which clients share a profile. A cloud model may receive tool results even though the server runs locally. Never put passwords or API keys in chat.
 
 ### Supported setup profiles
 
@@ -38,16 +52,16 @@ Use `copilot` for the native shared Copilot setup and `vscode` for the older edi
 ### Preview, install or remove
 
 ```sh
-npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --list
-npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --clients codex,cursor --dry-run
-npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --clients codex,cursor --apply
-npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --doctor
-npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.0.0 --clients cursor --remove --apply
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.1.0 --list
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.1.0 --clients codex,cursor --dry-run
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.1.0 --clients codex,cursor --apply
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.1.0 --doctor
+npx --yes --allow-git=root github:gambadio/SmartBackup-MCP#v1.1.0 --clients cursor --remove --apply
 ```
 
 - Providing `--clients` defaults to preview. Use `--mcp-only` to leave skills alone. Use `--app "/absolute/path/Smart Backup.app"` for a trusted nonstandard bundle, including on removal. Keep the bundle in place.
-- `--doctor` runs just the MCP handshake and tool discovery in a temporary state directory. Check your client separately to see which tools it enabled. Managed client policies and tool limits still apply.
-- Existing settings are merged. Matching entries are left alone. Different entries, edited skills, links, ambiguous settings and unsupported formats stop the plan. Review conflicts manually. On removal the installer deletes matching entries and unchanged skill files, including identical manually installed copies. Empty configuration files or sections may remain.
+- `--doctor` runs just the MCP handshake and tool discovery in a temporary state directory. It cannot verify a live app window or client permissions. Use `status` in the chosen client to confirm which project or wizard is active. Managed client policies and tool limits still apply.
+- Existing settings are merged. Matching entries are left alone. To upgrade a guided installation, rerun setup for the same clients with skills enabled. The preview shows which unchanged v1.0.0 skills will be replaced. Different entries, edited skills, links, ambiguous settings and unsupported formats stop the plan. Review conflicts manually. On removal the installer deletes matching entries and unchanged skill files, including identical manually installed copies. Empty configuration files or sections may remain.
 - The installer stores private originals and a file map under `~/.local/state/smart-backup-mcp/before-*`. They may contain unrelated client credentials. Keep them private. For recovery quit the client, compare its current file with the numbered copy listed in `files.json`, and restore only the intended changes. A null copy marks a newly created file. Delete backups securely when no longer needed.
 - To run a reviewed checkout, use `npm ci --ignore-scripts`, then `npm start`. Run fixture tests with `npm test`.
 
@@ -58,7 +72,7 @@ As an alternative to the guided installer, install the bundled MCP registration 
 **Codex** supports a [Git marketplace](https://developers.openai.com/plugins/build/plugins). Install only the named plugin.
 
 ```sh
-codex plugin marketplace add gambadio/SmartBackup-MCP@v1.0.0
+codex plugin marketplace add gambadio/SmartBackup-MCP@v1.1.0
 codex plugin add smart-backup@smart-backup-tools
 codex plugin list --marketplace smart-backup-tools
 ```
@@ -85,7 +99,13 @@ To disconnect a plugin, use `codex plugin remove smart-backup@smart-backup-tools
 | Update | “Rescan the current backup and summarize changed files and download sizes. Stop before updating.” |
 | Search | “Find receipts by filename in the existing local index. Don’t open them or use a cloud model.” |
 
-Older builds expose 35 tools. The expanded build exposes 50. Updating the installer alone cannot add server capabilities. The [tool guide](docs/tools.md) explains what is available, how approvals work, and which operations still need the app.
+| App capabilities | How to work with them |
+| --- | --- |
+| 52 tools including `show_draft` and `adjust_draft` | Check `status` for live window access. Review and adjust offered wizard selections while it is open. |
+| 50 tools | Review saved projects, use Smart Selection, capture apps, verify and update files. Check the selected project after switching windows. |
+| 35 tools | Use the original saved plan, file copy, AI data, indexing and search workflows. |
+
+The app determines the available tools. Client policies can hide some tools. Check the [tool guide](docs/tools.md) and the actual list in your client. If the draft tools are missing, work in the wizard directly. Updating installer files alone cannot add them.
 
 ## Verification scope
 
