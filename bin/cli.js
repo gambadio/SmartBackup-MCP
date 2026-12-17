@@ -18,6 +18,7 @@ Run without arguments in Terminal for a guided installation.
   --remove                    Remove matching entries and unchanged skills
   --mcp-only                  Leave skill files alone
   --app "/path/Backup.app"    Choose a trusted local Smart Backup bundle
+  --access LEVEL              observer, planner, operator or full (default)
   --doctor                    Check the bundled MCP server and advertised tools
   --print                     Print JSON for other local stdio clients
   --help                      Show this guide
@@ -29,14 +30,15 @@ const options = Object.fromEntries(
   ]),
 )
 const { values: flags } = parseArgs({
-  options: { ...options, clients: { type: 'string' }, app: { type: 'string' } },
+  options: { ...options, access: { type: 'string' }, clients: { type: 'string' }, app: { type: 'string' } },
 })
 const app = flags.app ?? defaultApp
 const home = homedir()
-const all = clients(home, process.env)
+const access = flags.access ?? 'full'
+const all = clients(home, process.env, flags.access)
 
 async function check() {
-  const tools = await discover(app)
+  const tools = await discover(app, access)
   const available = new Set(tools.map((t) => t.name))
   const missing = [
     'list_backups',
@@ -48,6 +50,7 @@ async function check() {
     'update_backup',
   ].filter((n) => !available.has(n))
   console.log('Bundled Smart Backup server advertised ' + available.size + ' tools. No tools were called.')
+  if (access !== 'full') return console.log('Verified ' + access + ' tool discovery.')
   if (missing.length) console.log('Unavailable on this build — ' + missing.join(', ') + '.')
   if (available.has('show_draft') && available.has('adjust_draft')) {
     console.log('Draft tools are available. Open the wizard and check status in your client before editing.')
@@ -77,9 +80,10 @@ async function setup() {
   if (flags.help) return console.log(help)
   if (!isAbsolute(app) || !app.endsWith('.app') || /[\x00-\x1f]/.test(app))
     throw Error('Use an absolute .app bundle path.')
+  const registration = server(app, access)
   if (flags.list) return list()
   if (flags.print)
-    return console.log(JSON.stringify({ mcpServers: { 'smart-backup': server(app) } }, null, 2))
+    return console.log(JSON.stringify({ mcpServers: { 'smart-backup': registration } }, null, 2))
   if (flags.doctor) return check()
   if (flags.apply && flags['dry-run']) throw Error('Choose either --apply or --dry-run.')
   const interactive = flags.clients === undefined
@@ -88,12 +92,9 @@ async function setup() {
   const rl = interactive ? createInterface({ input: process.stdin, output: process.stdout }) : null
   try {
     console.log('\nSmart Backup   /   ' + (flags.remove ? 'Disconnect agents' : 'Connect agents') + '\n')
-    console.log(
-      'Each selected client gets the full local MCP tool set. Agents can read data, edit plans,',
-    )
-    console.log(
-      'approve copies and start jobs. Providers may receive results. Keep tool approvals enabled.',
-    )
+    console.log('Client access level', access)
+    if (access === 'full') console.log('Agents can read data, edit plans, approve copies and start jobs.')
+    console.log('Providers may receive results. Keep tool approvals enabled.')
     console.log(
       'Choose trusted clients only. Quit them before applying. Skip clients using the plugin.\n',
     )
@@ -121,7 +122,7 @@ async function setup() {
           )
         ).trim(),
       )
-    console.log('\nUse the server inside Smart Backup   ' + engine(app) + '  mcp')
+    console.log('\nUse the server inside Smart Backup   ' + engine(app) + '  ' + registration.args.join(' '))
     for (const s of selected) {
       console.log('\n' + s.title + '  ·  ' + s.file)
       if (s.note) console.log('  ' + s.note)

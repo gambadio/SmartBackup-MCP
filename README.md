@@ -35,7 +35,20 @@ You need a current Node.js LTS with npm (Node 22.12 or newer) and Git. The [Git 
 3. Check the exact paths and any shared profiles. Type **yes** to apply or press Return to cancel. The installer checks the local server identity and lists its tools before writing. It never starts a backup.
 4. Restart those clients and inspect their MCP lists. Try **“List the Smart Backup tools without calling them.”** For a real review, open the intended project and ask **“Check what my plan misses. Make no changes.”**
 
-**Each selected profile receives the full server.** A client can read private paths and unsaved selections, return results to a model, change rules, approve a copy and launch jobs. Keep tool approvals on. Confirmation parameters record what the agent asserts. They cannot prove that a person authorized the action. Consider who can message Hermes or OpenClaw and which clients share a profile. A cloud model may receive tool results even though the server runs locally. Never put passwords or API keys in chat.
+### Choose the permissions for a client
+
+With this checkout and a compatible Smart Backup build, run `node bin/cli.js --clients codex --access observer --dry-run`. Review the profile, then replace `--dry-run` with `--apply`. Repeat for different clients as needed. Use the same level for `--doctor` or removal. An explicit level can replace the exact installer-generated registration for the same app. Other settings and edited registrations stay protected.
+
+| Level | Tools |
+| --- | --- |
+| `observer` | Inspect status, saved and draft selections, coverage, jobs and problems |
+| `planner` | Also scan and edit plan or draft selections |
+| `operator` | Also approve and run backups, capture apps and AI data, verify, update and index |
+| `full` | All tools including setup, project switching, search and cloud answers |
+
+Smart Backup enforces the selected level on the MCP connection, including direct calls to tools outside the advertised list. Check `status.interaction.access` after restarting. These limits do not constrain other capabilities the client may have, such as shell access. Even Observer can see private paths. Operator can authorize copying and spending.
+
+**The published v1.1.0 installer, native plugin manifests and registrations without an access option use full access.** A full-access client can read private paths and unsaved selections, return results to a model, change rules, approve a copy and launch jobs. Keep tool approvals on. Confirmation parameters record what the agent asserts. They cannot prove that a person authorized the action. Consider who can message Hermes or OpenClaw and which clients share a profile. A cloud model may receive tool results even though the server runs locally. Never put passwords or API keys in chat.
 
 ### Supported setup profiles
 

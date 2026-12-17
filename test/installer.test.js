@@ -340,3 +340,31 @@ test('a failure during publication rolls back both replacements and new files', 
   assert.deepEqual(readdirSync(dirname(first.file)), ['mcp.json'])
   assert.deepEqual(readdirSync(dirname(second.file)), [])
 })
+
+test('all formats persist the selected server access and preserve other registrations', (t) => {
+  const { home, app } = fixture(t)
+  for (const access of ['observer', 'planner', 'operator']) {
+    for (const spec of clients(home, {}, access)) {
+      const installed = updateConfig(spec, null, app)
+      assert.ok(installed.includes('--access') && installed.includes(access), spec.id)
+      assert.equal(updateConfig(spec, installed, app), installed)
+      assert.doesNotThrow(() => updateConfig(spec, installed, app, true))
+    }
+  }
+  assert.throws(() => server(app, 'typo'))
+})
+
+test('explicit access changes only replace an exact registration, implicit full never upgrades it', (t) => {
+  const { home, app } = fixture(t)
+  const basic = clients(home)
+  for (const spec of clients(home, {}, 'observer')) {
+    const legacy = basic.find((x) => x.id === spec.id)
+    const original = updateConfig(legacy, null, app)
+    const restricted = updateConfig(spec, original, app)
+    assert.ok(restricted.includes('observer'))
+    assert.throws(() => updateConfig(legacy, restricted, app), /different/)
+    const full = clients(home, {}, 'full').find((x) => x.id === spec.id)
+    assert.equal(updateConfig(full, restricted, app), original)
+    assert.throws(() => updateConfig(spec, original, app, true), /different/)
+  }
+})

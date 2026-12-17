@@ -124,3 +124,10 @@ test('all plugin manifests resolve to the same server and five skills', () => {
   }
   assert.equal(readdirSync(join(root, 'skills')).filter((s) => s.startsWith('smart-backup-')).length, 5)
 })
+
+test('a restricted profile refuses a full server even if it starts successfully', async (t) => {
+  const { app } = mockApp(t, ['start_migration', 'ask', 'adjust_draft'])
+  for (const access of ['observer', 'planner', 'operator']) {
+    await assert.rejects(discover(app, access), /requested access/)
+  }
+})
